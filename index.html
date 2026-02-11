@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fanta Task - Pro Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary: #FF8C00; --dark: #121212; --card: #1e1e1e; --text: #ffffff; --gray: #b0b0b0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--dark); color: var(--text); padding-bottom: 90px; overflow-x: hidden; }
+
+        /* Top Bar */
+        .app-bar { background: #fff; color: #000; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; position: sticky; top: 0; z-index: 100; }
+        
+        /* Black Header */
+        header { background: #1a1a1a; padding: 25px 15px; text-align: center; border-bottom: 3px solid var(--primary); }
+        header h2 { font-size: 1.6rem; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 800; }
+        .orange { color: var(--primary); }
+        header p { font-size: 0.85rem; margin-top: 5px; color: #eee; }
+
+        .container { padding: 15px; max-width: 500px; margin: auto; }
+        .card { background: var(--card); border-radius: 15px; padding: 20px; margin-bottom: 15px; border: 1px solid #333; position: relative; }
+        
+        /* Task Grid */
+        .task-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+        .task-item { background: #252525; border-radius: 15px; padding: 25px 10px; text-align: center; cursor: pointer; border: 1px solid #333; transition: 0.2s; }
+        .task-item:active { transform: scale(0.95); }
+        .bottle-svg { width: 65px; height: 65px; margin-bottom: 10px; }
+        .task-item p { font-size: 0.85rem; color: #fff; }
+        .claimed { opacity: 0.15; pointer-events: none; filter: grayscale(1); }
+
+        /* Plans Grid */
+        .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .plan-box { background: #252525; border-radius: 12px; padding: 15px; text-align: center; border: 1px solid #444; }
+        .plan-box h4 { color: var(--primary); font-size: 1.1rem; margin-bottom: 5px; }
+
+        /* Profile & Stats */
+        .user-avatar { width: 90px; height: 90px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 2.5rem; color: #fff; border: 3px solid #333; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .stat-card { background: #1a1a1a; padding: 15px; border-radius: 12px; text-align: center; border-bottom: 3px solid var(--primary); }
+        .stat-card i { font-size: 1.3rem; color: var(--primary); margin-bottom: 5px; display: block; }
+        .stat-card span { font-size: 0.7rem; color: var(--gray); display: block; }
+        .stat-card strong { font-size: 1rem; margin-top: 2px; display: block; }
+
+        /* History Badges */
+        .status-badge { font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; float: right; text-transform: uppercase; font-weight: bold; }
+        .pending { background: #f1c40f; color: #000; }
+        .completed { background: #2ecc71; color: #fff; }
+
+        .btn { background: var(--primary); color: white; border: none; width: 100%; padding: 13px; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 10px; text-transform: uppercase; font-size: 0.85rem; }
+        input { width: 100%; padding: 14px; margin: 10px 0; border-radius: 10px; border: 1px solid #333; background: #252525; color: white; outline: none; }
+
+        /* Navigation */
+        nav { position: fixed; bottom: 0; width: 100%; max-width: 500px; background: #1a1a1a; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #333; left: 50%; transform: translateX(-50%); z-index: 1000; }
+        .nav-item { color: #888; text-align: center; font-size: 0.75rem; cursor: pointer; flex: 1; text-decoration: none; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item i { font-size: 1.5rem; display: block; margin-bottom: 3px; }
+
+        .page { display: none; }
+        .active-page { display: block; }
+        #loader { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 9999; }
+    </style>
+</head>
+<body>
+
+    <div id="loader"><i class="fas fa-spinner fa-spin fa-2x orange"></i></div>
+
+    <!-- Auth Section -->
+    <div id="auth-screen" style="position:fixed; inset:0; background:var(--dark); z-index:2000; display:flex; align-items:center; justify-content:center; padding:20px;">
+        <div class="card" style="width:100%; max-width:400px; text-align:center;">
+            <h2 class="orange" style="letter-spacing: 2px; margin-bottom:20px;">FANTA TASK PRO</h2>
+            <input type="email" id="email" placeholder="Email Address">
+            <input type="password" id="pass" placeholder="Password">
+            <button class="btn" onclick="handleAuth('login')">LOGIN</button>
+            <button class="btn" style="background:#333;" onclick="handleAuth('signup')">CREATE ACCOUNT</button>
+        </div>
+    </div>
+
+    <!-- Main App Section -->
+    <div id="main-app" style="display:none;">
+        <div class="app-bar"><span>Fanta Task - Pro Edition</span><i class="fas fa-ellipsis-v"></i></div>
+
+        <header>
+            <h2>BOTTLE <span class="orange">TASK</span></h2>
+            <p>Next Reset: <span id="timer" class="orange">03:02:29</span></p>
+        </header>
+
+        <div class="container">
+            <!-- Tasks -->
+            <section id="page-tasks" class="page active-page">
+                <div class="task-grid" id="task-container"></div>
+            </section>
+
+            <!-- Plans -->
+            <section id="page-plans" class="page">
+                <div class="card">
+                    <h3 class="orange" style="margin-bottom:15px;"><i class="fas fa-gem"></i> Investment Plans</h3>
+                    <div class="plan-grid">
+                        <div class="plan-box"><h4>100 PKR</h4><p>10 Bottles/Day</p><button class="btn" onclick="buyPlan(100, 10)">Buy Now</button></div>
+                        <div class="plan-box"><h4>200 PKR</h4><p>20 Bottles/Day</p><button class="btn" onclick="buyPlan(200, 20)">Buy Now</button></div>
+                        <div class="plan-box"><h4>500 PKR</h4><p>50 Bottles/Day</p><button class="btn" onclick="buyPlan(500, 50)">Buy Now</button></div>
+                        <div class="plan-box"><h4>1000 PKR</h4><p>100 Bottles/Day</p><button class="btn" onclick="buyPlan(1000, 100)">Buy Now</button></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Deposit -->
+            <section id="page-deposit" class="page">
+                <div class="card">
+                    <h3 class="orange" style="margin-bottom:15px;">Deposit Funds</h3>
+                    <div style="background: #2a2215; padding: 15px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid var(--primary); font-size: 0.85rem;">
+                        <strong class="orange">Package Detail:</strong><br>
+                        - 10 PKR = 1 Daily Bottle (1 PKR/Day)<br>
+                        - 100 PKR = 10 Bottles (10 PKR/Day)<br>
+                        - 1000 PKR = 100 Bottles (100 PKR/Day)
+                    </div>
+                    <div style="border:2px dashed var(--primary); padding:15px; border-radius:12px; margin-bottom:15px; font-size:0.9rem;">
+                        <p>Method: <strong>EasyPaisa</strong></p>
+                        <p>Name: <strong>TEHSIN ULLAH</strong></p>
+                        <p>Number: <strong class="orange">03019016682</strong></p>
+                    </div>
+                    <input type="number" id="dep-amount" placeholder="Amount Sent (PKR)">
+                    <input type="text" id="trx-id" placeholder="Transaction ID (TRX ID)">
+                    <button class="btn" onclick="submitDeposit()">Submit Deposit</button>
+                </div>
+                <div id="dep-history"></div>
+            </section>
+
+            <!-- Withdraw -->
+            <section id="page-withdraw" class="page">
+                <div class="card">
+                    <h3 class="orange" style="margin-bottom:15px;">Withdraw Profit</h3>
+                    <p style="font-size:0.8rem; margin-bottom:10px;">Balance: <span class="orange">PKR <span id="wd-bal">0.00</span></span></p>
+                    <input type="number" id="wd-amount" placeholder="Amount (Min 500)">
+                    <input type="text" id="wd-acc" placeholder="EasyPaisa Account Number">
+                    <button class="btn" style="background:#2ecc71;" onclick="submitWithdraw()">Request Withdraw</button>
+                </div>
+                <div id="wd-history"></div>
+            </section>
+
+            <!-- Profile -->
+            <section id="page-profile" class="page">
+                <div class="card" style="text-align:center;">
+                    <div class="user-avatar"><i class="fas fa-user"></i></div>
+                    <h4 id="prof-email">user@gmail.com</h4>
+                    <p id="prof-id" style="font-size:0.7rem; color:#888; margin-bottom:20px;">Member ID: ...</p>
+                    <div class="stats-grid">
+                        <div class="stat-card"><i class="fas fa-coins"></i><span>Balance</span><strong id="stat-bal">0.00</strong></div>
+                        <div class="stat-card"><i class="fas fa-check-circle"></i><span>Daily Limit</span><strong id="stat-lim">0</strong></div>
+                        <div class="stat-card"><i class="fas fa-hand-pointer"></i><span>Total Clicks</span><strong id="stat-clicks">0</strong></div>
+                        <div class="stat-card"><i class="fas fa-calendar-alt"></i><span>Plan Status</span><strong class="orange">ACTIVE</strong></div>
+                    </div>
+                    <button class="btn" style="background:#e74c3c; margin-top:30px;" onclick="logout()">LOGOUT ACCOUNT</button>
+                </div>
+            </section>
+        </div>
+
+        <nav>
+            <div class="nav-item active" onclick="nav('page-tasks', this)"><i class="fas fa-flask"></i>Tasks</div>
+            <div class="nav-item" onclick="nav('page-plans', this)"><i class="fas fa-shopping-basket"></i>Plans</div>
+            <div class="nav-item" onclick="nav('page-deposit', this)"><i class="fas fa-university"></i>Deposit</div>
+            <div class="nav-item" onclick="nav('page-withdraw', this)"><i class="fas fa-wallet"></i>Withdraw</div>
+            <div class="nav-item" onclick="nav('page-profile', this)"><i class="fas fa-user-circle"></i>Profile</div>
+        </nav>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, set, update, onValue, push, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // Your Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDQ4YAWCLjKOwsL1ERCOMgCJLzH1jDiWa8",
+            authDomain: "fantatask.firebaseapp.com",
+            databaseURL: "https://fantatask-default-rtdb.firebaseio.com",
+            projectId: "fantatask",
+            storageBucket: "fantatask.firebasestorage.app",
+            messagingSenderId: "48737422345",
+            appId: "1:48737422345:web:4f12081a789a6026987cd8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        let userUID = null, userData = null;
+
+        const bottleBundleSvg = `<svg class="bottle-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="25" y="45" width="12" height="35" rx="2" fill="#FF8C00"/><rect x="42" y="40" width="12" height="40" rx="2" fill="#8B4513"/><rect x="59" y="45" width="12" height="35" rx="2" fill="#228B22"/><rect x="28" y="38" width="6" height="7" fill="#FF8C00"/><rect x="45" y="33" width="6" height="7" fill="#8B4513"/><rect x="62" y="38" width="6" height="7" fill="#228B22"/><path d="M40 85 L56 85 L54 65 L42 65 Z" fill="#FFA500" stroke="#000" stroke-width="0.5"/></svg>`;
+
+        window.handleAuth = async (type) => {
+            const e = document.getElementById('email').value, p = document.getElementById('pass').value;
+            if(!e || !p) return alert("Fill all fields");
+            document.getElementById('loader').style.display = 'flex';
+            try {
+                if(type === 'signup') {
+                    const r = await createUserWithEmailAndPassword(auth, e, p);
+                    await set(ref(db, 'users/' + r.user.uid), { balance: 0, dailyLimit: 0, totalClicks: 0, clickedIndices: [], lastReset: new Date().toDateString(), lastPlanMonth: "" });
+                } else { await signInWithEmailAndPassword(auth, e, p); }
+            } catch(err) { alert(err.message); }
+            document.getElementById('loader').style.display = 'none';
+        };
+
+        onAuthStateChanged(auth, (u) => {
+            if(u) {
+                userUID = u.uid;
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                syncData();
+                fetchHistory('deposits', 'dep-history');
+                fetchHistory('withdrawals', 'wd-history');
+            } else {
+                document.getElementById('auth-screen').style.display = 'flex';
+                document.getElementById('main-app').style.display = 'none';
+            }
+        });
+
+        function syncData() {
+            onValue(ref(db, 'users/' + userUID), (snap) => {
+                userData = snap.val();
+                if(!userData) return;
+                document.getElementById('stat-bal').innerText = userData.balance.toFixed(2);
+                document.getElementById('wd-bal').innerText = userData.balance.toFixed(2);
+                document.getElementById('stat-lim').innerText = userData.dailyLimit;
+                document.getElementById('stat-clicks').innerText = userData.totalClicks || 0;
+                document.getElementById('prof-email').innerText = auth.currentUser.email;
+                document.getElementById('prof-id').innerText = "ID: " + userUID.substring(0, 12).toUpperCase();
+
+                if(userData.lastReset !== new Date().toDateString()) {
+                    update(ref(db, 'users/' + userUID), { clickedIndices: [], lastReset: new Date().toDateString() });
+                }
+                renderTasks(userData.clickedIndices || []);
+            });
+        }
+
+        function renderTasks(clicked) {
+            const container = document.getElementById('task-container');
+            container.innerHTML = '';
+            if(userData.dailyLimit === 0) return container.innerHTML = "<p style='color:gray; grid-column:span 2; text-align:center; padding:20px;'>No active plan. Buy a plan to start.</p>";
+            
+            for(let i=0; i < userData.dailyLimit; i++) {
+                const item = document.createElement('div');
+                item.className = 'task-item' + (clicked.includes(i) ? ' claimed' : '');
+                item.innerHTML = `${bottleBundleSvg}<p>Fanta</p>`;
+                item.onclick = () => claimReward(i);
+                container.appendChild(item);
+            }
+        }
+
+        // --- TASK CLICK & REWARD LOGIC WITH ADSTERRA ---
+        window.claimReward = async (i) => {
+            const clicked = userData.clickedIndices || [];
+            if(!clicked.includes(i)) {
+                
+                // --- FORCED ADS: Open Smartlink on Every Click ---
+                const smartLink = "https://www.effectivegatecpm.com/gvrxzk70se?key=d6e9910ae0eb429a0c3335ec800905b8";
+                window.open(smartLink, '_blank'); 
+
+                clicked.push(i);
+                await update(ref(db, 'users/' + userUID), { 
+                    balance: userData.balance + 1, 
+                    totalClicks: (userData.totalClicks || 0) + 1, 
+                    clickedIndices: clicked 
+                });
+            }
+        };
+
+        window.buyPlan = async (cost, limit) => {
+            const currentMonth = new Date().getMonth() + "-" + new Date().getFullYear();
+            if(userData.lastPlanMonth === currentMonth) return alert("Monthly 1 plan only!");
+            if(userData.balance < cost) return alert("Low Balance! Please deposit first.");
+            if(confirm(`Buy ${limit} bottles plan?`)) {
+                await update(ref(db, 'users/' + userUID), { balance: userData.balance - cost, dailyLimit: limit, lastPlanMonth: currentMonth, clickedIndices: [] });
+                alert("Plan Activated!");
+            }
+        };
+
+        window.submitDeposit = async () => {
+            const a = document.getElementById('dep-amount').value, t = document.getElementById('trx-id').value;
+            if(!a || !t) return alert("Fill all details");
+            await set(push(ref(db, 'deposits')), { uid: userUID, amount: a, trx: t, status: 'pending', date: new Date().toLocaleString() });
+            alert("Deposit Submitted! Admin will verify soon.");
+            document.getElementById('dep-amount').value = ''; document.getElementById('trx-id').value = '';
+        };
+
+        window.submitWithdraw = async () => {
+            const a = parseInt(document.getElementById('wd-amount').value), acc = document.getElementById('wd-acc').value;
+            if(a < 500 || a > userData.balance) return alert("Min Withdraw 500 & sufficient balance needed.");
+            await set(push(ref(db, 'withdrawals')), { uid: userUID, amount: a, account: acc, status: 'pending', date: new Date().toLocaleString() });
+            await update(ref(db, 'users/' + userUID), { balance: userData.balance - a });
+            alert("Withdraw request sent!");
+        };
+
+        function fetchHistory(node, containerId) {
+            const q = query(ref(db, node), orderByChild('uid'), equalTo(userUID));
+            onValue(q, (snap) => {
+                const container = document.getElementById(containerId);
+                container.innerHTML = `<h4 class="orange" style="margin:20px 0 10px;">Recent History</h4>`;
+                snap.forEach((child) => {
+                    const d = child.val();
+                    container.innerHTML += `<div class="card" style="padding:15px; font-size:0.8rem; margin-bottom:10px;"><span class="status-badge ${d.status}">${d.status}</span><strong>PKR ${d.amount}</strong><br><small style="color:gray;">${d.date}</small></div>`;
+                });
+            });
+        }
+
+        window.nav = (id, el) => {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active-page');
+            el.classList.add('active');
+        };
+
+        window.logout = () => signOut(auth);
+
+        setInterval(() => {
+            const diff = new Date().setHours(24,0,0,0) - new Date();
+            document.getElementById('timer').innerText = new Date(diff).toISOString().substr(11, 8);
+        }, 1000);
+    </script>
+
+    <!-- Social Bar Backup Script -->
+    <script src="https://pl28633470.effectivegatecpm.com/48/59/08/4859083f886c1a09ed9a86ac9d282b9b.js"></script>
+
+</body>
+</html>
